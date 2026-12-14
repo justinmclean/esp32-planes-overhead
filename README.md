@@ -2,10 +2,12 @@
 
 The planes in the air around you, on an M5Stack CoreS3: a list, a radar, and the details of any plane you pick, down to which way to look and how high.
 
+![Nearby, Radar, Plane and Info screens](docs/screens.png)
+
 ## What it does
 
 - **Nearby** lists the planes in the air, closest first: callsign, type, route, distance and direction, height and speed. Colour shows height: orange below 10,000 ft, yellow below 25,000 ft, blue above.
-- **Radar** shows them around you, north at the top, each pointing the way it's flying. Tap a plane to pick it. Tap the range to switch between 10, 25, 50 and 100 km.
+- **Radar** shows them around you, north at the top, each pointing the way it's flying. Tap a plane to pick it. Zoom with + and - in the corner, from 5 to 200 km across the radius.
 - **Plane** shows the picked plane: airline, aircraft, where it's from and going, height, climbing or descending, speed, heading, how far away it is and where to look ("WNW, 3 deg up").
 - **Info** shows your location, the data's age, counts and credits, and opens Setup. It can also show the planes on the ground.
 

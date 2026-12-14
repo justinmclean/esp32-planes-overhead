@@ -40,7 +40,7 @@ static const char *AP_NAME = "Planes-Overhead";
 static const char *USER_AGENT = "esp32-planes-overhead/1.0";
 static const uint32_t FETCH_MS = 10000, ROUTE_GAP_MS = 1500;
 static const int MAX_PLANES = 250, MAX_ROUTES = 96;
-static const int RANGES_KM[] = {10, 25, 50, 100};
+static const int RANGES_KM[] = {5, 10, 25, 50, 100, 200}, NRANGES = 6;
 
 // ---- settings, kept on the board --------------------------------------------------------
 static Preferences prefs;
@@ -67,6 +67,12 @@ static void saveSettings(float lat, float lon, const char *zone, bool guess) {
   if (zone && *zone) prefs.putString("tz", zone);
   prefs.putBool("guessed", guess);
   prefs.end();
+}
+
+static int rangeIndex() {
+  for (int k = 0; k < NRANGES; k++)
+    if (RANGES_KM[k] >= rangeKm) return k;
+  return NRANGES - 1;
 }
 
 static void saveRange() {
@@ -410,8 +416,14 @@ static void drawRadar() {
   canvas.drawString("E", CX + R, CY);
   canvas.drawString("W", CX - R, CY);
   char s[64], t[24];
+  int k = rangeIndex();
+  button(W - 74, 2, 34, 30, "-", k < NRANGES - 1);   // zoom out
+  button(W - 36, 2, 34, 30, "+", k > 0);             // zoom in
+  canvas.setFont(&fonts::Font2);
+  canvas.setTextDatum(top_left);
+  canvas.setTextColor(TFT_LIGHTGREY);
   snprintf(s, sizeof s, "%d km", rangeKm);
-  button(2, 2, 58, 26, s);
+  canvas.drawString(s, 4, 4);
   canvas.setFont(&fonts::Font0);
   canvas.setTextDatum(top_left);
   canvas.setTextColor(TFT_DARKGREY);
@@ -776,12 +788,14 @@ static void touch(int x, int y) {
       if (r < nViews) { pick(planes[views[r].i]); screen = SC_PLANE; }
     }
   } else if (screen == SC_RADAR) {
-    if (x < 64 && ay < 32) {                         // the range button
-      int k = 0;
-      while (k < 4 && RANGES_KM[k] != rangeKm) k++;
-      rangeKm = RANGES_KM[(k + 1) % 4];
-      saveRange();
-      if ((int32_t)(nextFetchMs - millis()) > 2000) nextFetchMs = millis() + 2000;   // ask again soon
+    if (x >= W - 76 && ay < 34) {                    // zoom: - out, + in
+      int k = rangeIndex();
+      k = constrain(k + (x < W - 38 ? 1 : -1), 0, NRANGES - 1);
+      if (RANGES_KM[k] != rangeKm) {
+        rangeKm = RANGES_KM[k];
+        saveRange();
+        if ((int32_t)(nextFetchMs - millis()) > 2000) nextFetchMs = millis() + 2000;   // ask again soon
+      }
     } else {
       int best = -1, bx, by, bd = 24 * 24;            // the closest plane to the tap, within 24 px
       for (int k = 0; k < nViews; k++) {

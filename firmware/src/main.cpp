@@ -686,9 +686,12 @@ static void runSetupPortal() {
   M5.Display.drawString("or join Planes-Overhead", W / 2, 54);
   char qr[64];
   snprintf(qr, sizeof qr, "WIFI:T:nopass;S:%s;;", AP_NAME);
-  M5.Display.qrcode(qr, (W - 150) / 2, 78, 150);
-  M5.Display.drawString("Fill in the page that opens.", W / 2, 240);
-  M5.Display.drawString("If none opens, go to 192.168.4.1", W / 2, 258);
+  // A white border round the code (its "quiet zone", 4 modules): phone cameras can't find a
+  // code drawn edge to edge on a black screen.
+  M5.Display.fillRect((W - 170) / 2, 70, 170, 170, TFT_WHITE);
+  M5.Display.qrcode(qr, (W - 138) / 2, 86, 138);
+  M5.Display.drawString("Fill in the page that opens.", W / 2, 248);
+  M5.Display.drawString("If none opens, go to 192.168.4.1", W / 2, 266);
   M5.Display.drawString("Closes after 10 minutes.", W / 2, 286);
 
   // Fill in what we know: the saved location, or a guess from the internet address if the
@@ -699,7 +702,7 @@ static void runSetupPortal() {
     M5.Display.drawString("Looking up your rough location...", W / 2, 304);
     char zone[48];
     if (guessLocation(lat, lon, zone, sizeof zone)) { known = true; if (zone[0]) strcpy(tz, zone); }
-    M5.Display.fillRect(0, 298, W, 22, TFT_BLACK);
+    M5.Display.fillRect(0, 303, W, 17, TFT_BLACK);
   }
   char latS[16], lonS[16];
   snprintf(latS, sizeof latS, known ? "%.2f" : "", lat);

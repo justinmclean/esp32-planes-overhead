@@ -55,8 +55,6 @@ cd firmware
 pio run -t upload
 ```
 
-It is built to fit a 1.375 MB [Launcher](https://github.com/bmorcelli/Launcher) slot, and the build fails if it doesn't.
-
 ## Credits
 
 - Plane data: [adsb.fi](https://adsb.fi) open data, for personal, non-commercial use.
